@@ -1,0 +1,45 @@
+name: OfflineSaver
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  OfflineSaver:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    info:
+      path: App/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.offlinesaver
+        INFOPLIST_FILE: App/Info.plist
+    dependencies:
+      - target: OfflineSaverExtension
+        embed: true
+  OfflineSaverExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extension
+    info:
+      path: Extension/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.offlinesaver.extension
+        INFOPLIST_FILE: Extension/Info.plist
+        SKIP_INSTALL: true
+schemes:
+  OfflineSaver:
+    build:
+      targets:
+        OfflineSaver: all
+    run:
+      config: Debug
+    archive:
+      config: Release
