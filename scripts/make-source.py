@@ -37,6 +37,8 @@ source = {
                 "1080p max, H.264 + AAC, MP4."
             ),
             "tintColor": "#FF0000",
+            "iconURL": f"https://github.com/{repo.split('/')[0]}.png",
+            "screenshotURLs": [],
             "category": "utilities",
             "versions": [
                 {
