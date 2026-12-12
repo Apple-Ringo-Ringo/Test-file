@@ -18,6 +18,18 @@ targets:
       - App
     info:
       path: App/Info.plist
+      properties:
+        CFBundleDisplayName: OfflineSaver
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.offlinesaver
+            CFBundleURLSchemes: [offlinesaver]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.offlinesaver
@@ -32,6 +44,13 @@ targets:
       - Extension
     info:
       path: Extension/Info.plist
+      properties:
+        CFBundleDisplayName: OfflineSaver
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.offlinesaver.extension
