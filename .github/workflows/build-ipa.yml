@@ -31,7 +31,10 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           sed -i '' "s/MARKETING_VERSION: .*/MARKETING_VERSION: \"$VERSION\"/" project.yml
           grep MARKETING_VERSION project.yml
-          
+
+      - name: Prepare Python + yt-dlp
+        run: sh scripts/prepare-python.sh
+        
       - name: Generate project
         run: xcodegen generate
 
