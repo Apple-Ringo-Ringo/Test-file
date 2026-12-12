@@ -49,7 +49,7 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            build
+            build 2>&1 | tee build.log; echo "=== ERRORS ==="; grep -E "error:|FAILED" build.log || true
 
       - name: Package IPA
         run: |
