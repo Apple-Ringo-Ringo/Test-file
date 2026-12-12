@@ -24,6 +24,7 @@ source = {
     "subtitle": "OfflineSaver updates",
     "description": "Safari extension + app for saving permitted videos offline (1080p max).",
     "website": f"https://github.com/{repo}",
+    "iconURL": f"https://github.com/{repo.split('/')[0]}.png",
     "tintColor": "#FF0000",
     "featuredApps": ["com.example.offlinesaver"],
     "apps": [
@@ -36,9 +37,9 @@ source = {
                 "Save your own or otherwise permitted videos for offline viewing. "
                 "1080p max, H.264 + AAC, MP4."
             ),
-            "tintColor": "#FF0000",
             "iconURL": f"https://github.com/{repo.split('/')[0]}.png",
             "screenshotURLs": [],
+            "tintColor": "#FF0000",
             "category": "utilities",
             "versions": [
                 {

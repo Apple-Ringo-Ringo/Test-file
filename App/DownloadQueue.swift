@@ -34,7 +34,7 @@ struct SavedItem: Identifiable, Codable {
 final class DownloadQueue: ObservableObject {
     @Published private(set) var items: [SavedItem] = []
 
-    private let extractor: Extractor = StubExtractor()
+    private let extractor: Extractor = PythonExtractor()
     private var processing = false
 
     private var storeURL: URL {

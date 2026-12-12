@@ -8,7 +8,7 @@ enum StreamDownloader {
         let safeTitle = sanitize(media.title)
         let output = documents.appendingPathComponent("\(safeTitle).mp4")
 
-        let videoFile = try await download(media.videoURL, suffix: "video.mp4")
+        let videoFile = try await download(media.videoURL, suffix: "video.mp4", headers: media.headers)
         defer { try? FileManager.default.removeItem(at: videoFile) }
 
         guard let audioURL = media.audioURL else {
@@ -16,15 +16,17 @@ enum StreamDownloader {
             return output
         }
 
-        let audioFile = try await download(audioURL, suffix: "audio.m4a")
+        let audioFile = try await download(audioURL, suffix: "audio.m4a", headers: media.headers)
         defer { try? FileManager.default.removeItem(at: audioFile) }
 
         try await Muxer.mux(video: videoFile, audio: audioFile, output: output)
         return output
     }
 
-    private static func download(_ url: URL, suffix: String) async throws -> URL {
-        let (temporary, response) = try await URLSession.shared.download(from: url)
+    private static func download(_ url: URL, suffix: String, headers: [String: String]) async throws -> URL {
+        var request = URLRequest(url: url)
+        for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
+        let (temporary, response) = try await URLSession.shared.download(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw URLError(.badServerResponse)
         }

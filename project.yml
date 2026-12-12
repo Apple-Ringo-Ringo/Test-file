@@ -16,6 +16,15 @@ targets:
     platform: iOS
     sources:
       - App
+      - path: python
+        type: folder
+        buildPhase: resources
+      - path: app_packages
+        type: folder
+        buildPhase: resources
+      - path: python_app
+        type: folder
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:
@@ -34,9 +43,50 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.offlinesaver
         INFOPLIST_FILE: App/Info.plist
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/vendor"
     dependencies:
       - target: OfflineSaverExtension
         embed: true
+      - framework: vendor/Python.xcframework
+        embed: true
+    postBuildScripts:
+      - name: Prepare Python Binary Modules
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          # lib-dynload の .so を Framework 形式へ変換する (CPython iOSガイド準拠)
+          install_dylib () {
+              INSTALL_BASE=$1
+              FULL_EXT=$2
+              EXT=$(basename "$FULL_EXT")
+              RELATIVE_EXT=${FULL_EXT#$CODESIGNING_FOLDER_PATH/}
+              PYTHON_EXT=${RELATIVE_EXT/$INSTALL_BASE/}
+              FULL_MODULE_NAME=$(echo $PYTHON_EXT | cut -d "." -f 1 | tr "/" ".")
+              FRAMEWORK_BUNDLE_ID=$(echo $PRODUCT_BUNDLE_IDENTIFIER.$FULL_MODULE_NAME | tr "_" "-")
+              FRAMEWORK_FOLDER="Frameworks/$FULL_MODULE_NAME.framework"
+              if [ ! -d "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER" ]; then
+                  mkdir -p "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER"
+                  plutil -create xml1 "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundleDevelopmentRegion -string en "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundleExecutable -string "$FULL_MODULE_NAME" "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundleIdentifier -string "$FRAMEWORK_BUNDLE_ID" "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundleInfoDictionaryVersion -string 6.0 "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundlePackageType -string FMWK "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundleShortVersionString -string 1.0 "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert CFBundleVersion -string 1 "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+                  plutil -insert MinimumOSVersion -string 13.0 "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/Info.plist"
+              fi
+              mv "$FULL_EXT" "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/$FULL_MODULE_NAME"
+              echo "$FRAMEWORK_FOLDER/$FULL_MODULE_NAME" > ${FULL_EXT%.so}.fwork
+              echo "${RELATIVE_EXT%.so}.fwork" > "$CODESIGNING_FOLDER_PATH/$FRAMEWORK_FOLDER/$FULL_MODULE_NAME.origin"
+          }
+          PYTHON_VER=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib")
+          find "$CODESIGNING_FOLDER_PATH/python/lib/$PYTHON_VER/lib-dynload" -name "*.so" | while read FULL_EXT; do
+              install_dylib python/lib/$PYTHON_VER/lib-dynload/ "$FULL_EXT"
+          done
+          # 未署名ビルドのため ad-hoc 署名。実署名は SideStore / iloader が行う。
+          find "$CODESIGNING_FOLDER_PATH/Frameworks" -name "*.framework" -exec /usr/bin/codesign --force --sign - --timestamp=none "{}" \;
   OfflineSaverExtension:
     type: app-extension
     platform: iOS

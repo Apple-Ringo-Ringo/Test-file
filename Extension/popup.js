@@ -14,10 +14,10 @@ browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
 
 saveButton.addEventListener("click", () => {
   if (!currentTab || !currentTab.url) return;
-  const params = new URLSearchParams({
-    url: currentTab.url,
-    title: currentTab.title || ""
-  });
+  // URLSearchParamsは空白を+に変換し、Swift側で戻らないため手動で組む。
+  const params =
+    "url=" + encodeURIComponent(currentTab.url) +
+    "&title=" + encodeURIComponent(currentTab.title || "");
   // 無料Apple IDではApp Groupsが使えないため、URLスキームで本体アプリへ渡す。
-  window.location.href = "offlinesaver://add?" + params.toString();
+  window.location.href = "offlinesaver://add?" + params;
 });
