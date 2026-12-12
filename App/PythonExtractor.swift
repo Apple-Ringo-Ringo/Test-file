@@ -1,5 +1,4 @@
 import Foundation
-import Python
 
 /// 埋め込みCPython + yt-dlp (python_app/resolver.py) で形式URLを解決する。
 final class PythonExtractor: Extractor {
