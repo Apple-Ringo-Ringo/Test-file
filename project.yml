@@ -44,7 +44,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.offlinesaver
         INFOPLIST_FILE: App/Info.plist
         ENABLE_USER_SCRIPT_SANDBOXING: "NO"
-                FRAMEWORK_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/vendor $(PROJECT_DIR)/vendor/Python.xcframework/ios-arm64"
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/vendor $(PROJECT_DIR)/vendor/Python.xcframework/ios-arm64"
     dependencies:
       - target: OfflineSaverExtension
         embed: true
