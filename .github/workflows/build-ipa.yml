@@ -1,0 +1,75 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project OfflineSaver.xcodeproj \
+            -scheme OfflineSaver \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          APP=$(find build -name 'OfflineSaver.app' -path '*Release-iphoneos*' | head -n 1)
+          echo "App: $APP"
+          test -n "$APP"
+          rm -rf Payload OfflineSaver-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry OfflineSaver-unsigned.ipa Payload
+          ls -lh OfflineSaver-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfflineSaver-unsigned-ipa
+          path: OfflineSaver-unsigned.ipa
+
+      # タグ push (v0.1.0 等) のときだけ Release を作り、
+      # SideStore が購読できる source.json を一緒に出す。
+      - name: Make AltSource source.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/make-source.py "${{ github.repository }}" "${{ github.ref_name }}" OfflineSaver-unsigned.ipa
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            OfflineSaver-unsigned.ipa source.json \
+            --title "${{ github.ref_name }}" \
+            --notes "Unsigned IPA. Install with SideStore / AltStore (keep app extensions)."
