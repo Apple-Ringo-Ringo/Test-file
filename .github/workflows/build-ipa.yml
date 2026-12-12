@@ -49,7 +49,8 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            build 2>&1 | tee build.log; echo "=== ERRORS ==="; grep -E "error:|FAILED" build.log || true
+            build 2>&1 | tee build.log; status=${PIPESTATUS[0]}; echo "=== ERRORS ==="; grep -E "error:|FAILED|failed|Error|No such|not found" build.log || true; echo "=== TAIL ==="; tail -n 30 build.log; exit $status
+                        
 
       - name: Package IPA
         run: |
