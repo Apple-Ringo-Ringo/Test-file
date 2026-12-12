@@ -46,6 +46,7 @@ targets:
         ENABLE_USER_SCRIPT_SANDBOXING: "NO"
         FRAMEWORK_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/vendor $(PROJECT_DIR)/vendor/Python.xcframework/ios-arm64"
         OTHER_SWIFT_FLAGS: "$(inherited) -F $(PROJECT_DIR)/vendor/Python.xcframework/ios-arm64"
+        SWIFT_OBJC_BRIDGING_HEADER: App/OfflineSaver-Bridging-Header.h
     dependencies:
       - target: OfflineSaverExtension
         embed: true
